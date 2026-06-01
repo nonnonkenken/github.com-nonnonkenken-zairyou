@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<!-- saved from url=(0050)file:///Users/nonakakenji/Downloads/zairyou_1.html -->
+<html lang="ja"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="材料積算">
+<title>材料積算アプリ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg2:#f5f5f0;--bg3:#ececec;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:#e0e0e0;--border2:#c8c8c8;
+  --accent:#1a1a1a;--accent-text:#fff;
+  --danger:#a32d2d;--success:#2d6a4f;
+  --orange:#FF8C00;
+  --radius:10px;--radius-lg:14px;
+  --font:'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+    --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+    --border:#3a3a3c;--border2:#545458;
+    --accent:#f2f2f7;--accent-text:#1c1c1e;
+  }
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:16px}
+.app{display:flex;flex-direction:column;height:100vh;max-width:600px;margin:0 auto}
+.header{padding:12px 16px 0;background:var(--bg)}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.header-title{font-size:22px;font-weight:700}
+.tab-bar{display:flex;background:var(--bg2);border-radius:12px;padding:3px;margin:0 16px 12px}
+.tab{flex:1;padding:8px 4px;text-align:center;font-size:11px;font-weight:500;cursor:pointer;color:var(--text2);border-radius:9px;transition:all 0.2s;user-select:none}
+.tab.active{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 100px}
+.section{display:none}.section.active{display:block}
+/* Fields */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.3px}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);color:var(--text);font-size:16px;font-family:var(--font);-webkit-appearance:none;outline:none}
+.field textarea{resize:none;min-height:64px;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+/* Buttons */
+.btn-primary{width:100%;padding:14px;background:var(--accent);color:var(--accent-text);border:none;border-radius:var(--radius-lg);font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.btn-primary:active{opacity:0.85}
+.btn-orange{width:100%;padding:14px;background:var(--orange);color:#fff;border:none;border-radius:var(--radius-lg);font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.btn-sub{padding:10px 16px;background:none;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:var(--font);color:var(--text)}
+.btn-danger{padding:8px 12px;background:none;border:1px solid #F09595;border-radius:var(--radius);font-size:12px;cursor:pointer;font-family:var(--font);color:var(--danger)}
+/* Cards */
+.card{background:var(--bg2);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.card:active{opacity:0.8}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.card-title{font-size:15px;font-weight:600}
+.card-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.card-amount{font-size:17px;font-weight:700;color:var(--orange)}
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--bg3);color:var(--text2)}
+/* 積算テーブル */
+.sekisan-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 36px;gap:6px;padding:6px 8px;background:var(--bg3);border-radius:var(--radius);margin-bottom:6px}
+.sekisan-header span{font-size:11px;font-weight:600;color:var(--text2)}
+.sekisan-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 36px;gap:6px;padding:8px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:6px;align-items:center;background:var(--bg)}
+.sekisan-row input,.sekisan-row select{padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);font-size:13px;font-family:var(--font);outline:none;width:100%}
+.sekisan-row .amount{font-size:13px;font-weight:600;color:var(--orange);text-align:right}
+.remove-btn{width:30px;height:30px;border:none;background:none;cursor:pointer;color:var(--text3);font-size:16px;display:flex;align-items:center;justify-content:center}
+.total-bar{background:var(--accent);color:var(--accent-text);border-radius:var(--radius-lg);padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+.total-label{font-size:14px;font-weight:500}
+.total-amount{font-size:22px;font-weight:700}
+/* マスタ */
+.master-row{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);border-radius:var(--radius);margin-bottom:6px}
+.master-name{flex:1;font-size:14px}
+.master-unit{font-size:12px;color:var(--text2);min-width:40px}
+.master-price{font-size:14px;font-weight:600;color:var(--orange);min-width:80px;text-align:right}
+/* モーダル */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;padding:20px;transform:translateY(40px);transition:transform 0.25s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:16px}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.3px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="header-title">🔧 材料積算</div>
+      <button class="btn-sub" onclick="openNewGenba()" style="padding:8px 14px;font-size:13px">＋ 新規現場</button>
+    </div>
+    <div class="tab-bar">
+      <div class="tab active" onclick="switchTab(&#39;genba&#39;)">現場一覧</div>
+      <div class="tab" onclick="switchTab(&#39;master&#39;)">材料マスタ</div>
+      <div class="tab" onclick="switchTab(&#39;export&#39;)">出力</div>
+    </div>
+  </div>
+  <div class="content">
+    <!-- 現場一覧 -->
+    <div id="sec-genba" class="section active">
+      <div id="genba-list"><div class="empty-state"><div style="font-size:40px;margin-bottom:12px">🏗️</div><div style="font-size:14px">現場がありません<br>右上の「新規現場」から追加してください</div></div></div>
+    </div>
+    <!-- 材料マスタ -->
+    <div id="sec-master" class="section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="section-title" style="margin-bottom:0">登録材料</div>
+        <button class="btn-sub" onclick="openAddMaster()">＋ 追加</button>
+      </div>
+      <div id="master-list"></div>
+    </div>
+    <!-- 出力 -->
+    <div id="sec-export" class="section">
+      <div class="field">
+        <label>出力する現場を選択</label>
+        <select id="export-genba-select"><option value="">-- 現場を選択 --</option></select>
+      </div>
+      <div style="margin-bottom:10px">
+        <button class="btn-orange" onclick="exportCSV()" style="margin-bottom:10px">📊 CSVで出力</button>
+        <button class="btn-primary" onclick="exportPrint()">🖨️ 印刷用HTMLで出力</button>
+      </div>
+      <div style="background:var(--bg2);border-radius:var(--radius-lg);padding:14px;margin-top:8px">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">📱 iPhoneでPDFを作る方法</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">① 「印刷用HTML出力」をタップ<br>② 共有ボタン（四角↑）をタップ<br>③「PDFを作成」を選択</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 現場詳細モーダル -->
+<div id="genba-modal" class="modal-overlay" onclick="closeModal(&#39;genba-modal&#39;,event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="genba-modal-content"></div>
+  </div>
+</div>
+
+<!-- 新規現場モーダル -->
+<div id="new-genba-modal" class="modal-overlay" onclick="closeModal(&#39;new-genba-modal&#39;,event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">新規現場</div>
+    <div class="field"><label>現場名</label><input type="text" id="new-genba-name" placeholder="例：金沢市香林坊○○ビル"></div>
+    <div class="field"><label>施主・発注者</label><input type="text" id="new-genba-client" placeholder="例：株式会社○○"></div>
+    <div class="field"><label>工事種別</label>
+      <select id="new-genba-type">
+        <option>新築工事</option>
+        <option>改修工事</option>
+        <option>店舗工事</option>
+        <option>テナント工事</option>
+        <option>その他</option>
+      </select>
+    </div>
+    <div class="field"><label>材料支給</label>
+      <select id="new-genba-kyuyo">
+        <option value="0">なし（材料費あり）</option>
+        <option value="1">あり（労務費のみ）</option>
+      </select>
+    </div>
+    <div class="field"><label>メモ</label><textarea id="new-genba-memo" placeholder="備考など"></textarea></div>
+    <button class="btn-orange" onclick="saveNewGenba()">現場を作成</button>
+  </div>
+</div>
+
+<!-- マスタ追加モーダル -->
+<div id="master-modal" class="modal-overlay" onclick="closeModal(&#39;master-modal&#39;,event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="master-modal-title">材料を追加</div>
+    <div class="field"><label>材料名</label><input type="text" id="master-name" placeholder="例：CVケーブル 2×2.0"></div>
+    <div class="row2">
+      <div class="field"><label>単位</label><input type="text" id="master-unit" placeholder="例：m、本、個"></div>
+      <div class="field"><label>単価（円）</label><input type="number" id="master-price" placeholder="0" inputmode="decimal"></div>
+    </div>
+    <div class="field"><label>カテゴリ</label>
+      <select id="master-category">
+        <option>電線・ケーブル</option>
+        <option>配管・ダクト</option>
+        <option>器具・機器</option>
+        <option>ボックス・附属品</option>
+        <option>支持材・固定材</option>
+        <option>その他</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="saveMaster()" style="margin-top:4px">保存</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ===== DB =====
+let db = null;
+let editingMasterId = null;
+let currentGenbaId = null;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('zairyou_db', 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('genba')) {
+        d.createObjectStore('genba', { keyPath: 'id' });
+      }
+      if (!d.objectStoreNames.contains('master')) {
+        d.createObjectStore('master', { keyPath: 'id' });
+      }
+      if (!d.objectStoreNames.contains('sekisan')) {
+        const s = d.createObjectStore('sekisan', { keyPath: 'id', autoIncrement: true });
+        s.createIndex('genbaId', 'genbaId', { unique: false });
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(); };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbPut(store, data) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(store, 'readwrite').objectStore(store).put(data);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbDelete(store, id) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(store, 'readwrite').objectStore(store).delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGetByIndex(store, index, value) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).index(index).getAll(value);
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbDeleteByIndex(store, index, value) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    const idx = tx.objectStore(store).index(index);
+    const req = idx.getAllKeys(value);
+    req.onsuccess = () => {
+      req.result.forEach(k => tx.objectStore(store).delete(k));
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// ===== タブ =====
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const idx = ['genba', 'master', 'export'].indexOf(name);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.getElementById('sec-' + name).classList.add('active');
+  if (name === 'genba') renderGenbaList();
+  if (name === 'master') renderMasterList();
+  if (name === 'export') renderExportSelect();
+}
+
+// ===== 現場一覧 =====
+async function renderGenbaList() {
+  const list = document.getElementById('genba-list');
+  const all = await dbGetAll('genba');
+  all.sort((a, b) => b.id - a.id);
+  if (!all.length) {
+    list.innerHTML = '<div class="empty-state"><div style="font-size:40px;margin-bottom:12px">🏗️</div><div style="font-size:14px">現場がありません<br>右上の「新規現場」から追加してください</div></div>';
+    return;
+  }
+  const items = await Promise.all(all.map(async g => {
+    const rows = await dbGetByIndex('sekisan', 'genbaId', g.id);
+    const master = await dbGetAll('master');
+    const masterMap = {};
+    master.forEach(m => { masterMap[m.id] = m; });
+    const total = rows.reduce((sum, r) => {
+      const m = masterMap[r.masterId];
+      const price = m ? (m.price || 0) : (r.customPrice || 0);
+      return sum + price * (r.qty || 0);
+    }, 0);
+    return { g, rowCount: rows.length, total };
+  }));
+  list.innerHTML = items.map(({ g, rowCount, total }) => `
+    <div class="card" onclick="openGenba(${g.id})">
+      <div class="card-top">
+        <div>
+          <div class="card-title">${g.name}</div>
+          <div class="card-sub">${g.client || ''} ${g.type ? '・' + g.type : ''}</div>
+        </div>
+        <div style="text-align:right">
+          ${g.kyuyo == 1 ? '<span class="badge" style="background:#fff3e0;color:#e65100">材料支給</span>' : ''}
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <span style="font-size:12px;color:var(--text2)">${rowCount}品目</span>
+        ${g.kyuyo == 1 ? '<span style="font-size:13px;color:var(--text2)">材料費なし</span>' : `<span class="card-amount">¥${total.toLocaleString()}</span>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== 新規現場 =====
+function openNewGenba() {
+  ['new-genba-name', 'new-genba-client', 'new-genba-memo'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('new-genba-modal').classList.add('open');
+}
+
+async function saveNewGenba() {
+  const name = document.getElementById('new-genba-name').value.trim();
+  if (!name) { alert('現場名を入力してください'); return; }
+  const genba = {
+    id: Date.now(),
+    name,
+    client: document.getElementById('new-genba-client').value.trim(),
+    type: document.getElementById('new-genba-type').value,
+    kyuyo: document.getElementById('new-genba-kyuyo').value,
+    memo: document.getElementById('new-genba-memo').value.trim(),
+  };
+  await dbPut('genba', genba);
+  document.getElementById('new-genba-modal').classList.remove('open');
+  showToast('現場を作成しました ✓');
+  renderGenbaList();
+}
+
+// ===== 現場詳細 =====
+async function openGenba(genbaId) {
+  currentGenbaId = genbaId;
+  const all = await dbGetAll('genba');
+  const g = all.find(x => x.id === genbaId);
+  if (!g) return;
+  const rows = await dbGetByIndex('sekisan', 'genbaId', genbaId);
+  const master = await dbGetAll('master');
+  const masterMap = {};
+  master.forEach(m => { masterMap[m.id] = m; });
+
+  const masterOptions = master.map(m => `<option value="${m.id}">${m.name}（${m.unit}）</option>`).join('');
+
+  let total = 0;
+  const rowsHtml = rows.map(r => {
+    const m = masterMap[r.masterId];
+    const price = r.customPrice !== undefined ? r.customPrice : (m ? m.price : 0);
+    const amt = price * (r.qty || 0);
+    total += amt;
+    return `
+      <div class="sekisan-row" id="row-${r.id}">
+        <select onchange="updateRow(${r.id},'masterId',this.value)" style="font-size:12px">
+          <option value="">-- 選択 --</option>
+          ${master.map(m2 => `<option value="${m2.id}" ${r.masterId == m2.id ? 'selected' : ''}>${m2.name}</option>`).join('')}
+          <option value="custom" ${r.masterId === 'custom' ? 'selected' : ''}>自由入力</option>
+        </select>
+        ${r.masterId === 'custom' ? `<input type="text" value="${r.customName || ''}" placeholder="材料名" onchange="updateRow(${r.id},'customName',this.value)" style="font-size:12px">` : `<div style="font-size:12px;color:var(--text2);padding:6px 4px">${m ? m.unit : ''}</div>`}
+        <input type="number" value="${r.qty || ''}" placeholder="数量" inputmode="decimal" onchange="updateRow(${r.id},'qty',this.value)" style="font-size:13px">
+        <div class="amount">¥${amt.toLocaleString()}</div>
+        <button class="remove-btn" onclick="deleteRow(${r.id})">✕</button>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('genba-modal-content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+      <div>
+        <div style="font-size:18px;font-weight:700">${g.name}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">${g.client || ''} ${g.type ? '・' + g.type : ''}${g.kyuyo == 1 ? ' ・材料支給' : ''}</div>
+      </div>
+      <button class="btn-danger" onclick="deleteGenba(${g.id})">削除</button>
+    </div>
+    <div style="height:1px;background:var(--border);margin:12px 0"></div>
+    <div class="sekisan-header">
+      <span>材料名</span><span>単位/名称</span><span>数量</span><span style="text-align:right">金額</span><span></span>
+    </div>
+    <div id="sekisan-rows">${rowsHtml || '<div style="text-align:center;padding:16px;color:var(--text3);font-size:13px">材料を追加してください</div>'}</div>
+    <button class="btn-sub" onclick="addRow(${g.id})" style="width:100%;margin-top:8px;margin-bottom:12px">＋ 材料を追加</button>
+    ${g.kyuyo != 1 ? `
+    <div class="total-bar">
+      <span class="total-label">合計金額</span>
+      <span class="total-amount" id="total-amount">¥${total.toLocaleString()}</span>
+    </div>` : `
+    <div style="background:var(--bg2);border-radius:var(--radius-lg);padding:14px;text-align:center;color:var(--text2);font-size:14px">材料支給のため材料費なし</div>
+    `}
+  `;
+  document.getElementById('genba-modal').classList.add('open');
+}
+
+async function addRow(genbaId) {
+  const row = { genbaId, masterId: '', qty: 0, customPrice: 0 };
+  await dbPut('sekisan', { ...row, id: Date.now() });
+  openGenba(genbaId);
+}
+
+async function updateRow(rowId, field, value) {
+  const tx = db.transaction('sekisan', 'readwrite');
+  const store = tx.objectStore('sekisan');
+  const req = store.get(rowId);
+  req.onsuccess = async () => {
+    const row = req.result;
+    if (!row) return;
+    if (field === 'qty') row.qty = parseFloat(value) || 0;
+    else if (field === 'masterId') {
+      row.masterId = value === 'custom' ? 'custom' : (parseInt(value) || '');
+      if (value !== 'custom') {
+        const master = await dbGetAll('master');
+        const m = master.find(x => x.id == value);
+        row.customPrice = m ? m.price : 0;
+      }
+    }
+    else row[field] = value;
+    store.put(row);
+    tx.oncomplete = () => recalcTotal();
+  };
+}
+
+async function recalcTotal() {
+  if (!currentGenbaId) return;
+  const rows = await dbGetByIndex('sekisan', 'genbaId', currentGenbaId);
+  const master = await dbGetAll('master');
+  const masterMap = {};
+  master.forEach(m => { masterMap[m.id] = m; });
+  const total = rows.reduce((sum, r) => {
+    const m = masterMap[r.masterId];
+    const price = r.customPrice !== undefined ? r.customPrice : (m ? m.price : 0);
+    return sum + price * (r.qty || 0);
+  }, 0);
+  const el = document.getElementById('total-amount');
+  if (el) el.textContent = '¥' + total.toLocaleString();
+}
+
+async function deleteRow(rowId) {
+  await dbDelete('sekisan', rowId);
+  openGenba(currentGenbaId);
+}
+
+async function deleteGenba(genbaId) {
+  if (!confirm('この現場を削除しますか？積算データも全て削除されます。')) return;
+  await dbDelete('genba', genbaId);
+  await dbDeleteByIndex('sekisan', 'genbaId', genbaId);
+  document.getElementById('genba-modal').classList.remove('open');
+  renderGenbaList();
+  showToast('削除しました');
+}
+
+// ===== 材料マスタ =====
+async function renderMasterList() {
+  const list = document.getElementById('master-list');
+  const all = await dbGetAll('master');
+  if (!all.length) {
+    list.innerHTML = '<div class="empty-state"><div style="font-size:40px;margin-bottom:12px">📦</div><div style="font-size:14px">材料が登録されていません</div></div>';
+    return;
+  }
+  const cats = [...new Set(all.map(m => m.category))];
+  list.innerHTML = cats.map(cat => {
+    const items = all.filter(m => m.category === cat);
+    return `
+      <div class="section-title">${cat}</div>
+      ${items.map(m => `
+        <div class="master-row">
+          <div class="master-name">${m.name}</div>
+          <div class="master-unit">${m.unit}</div>
+          <div class="master-price">¥${(m.price || 0).toLocaleString()}</div>
+          <button class="btn-sub" style="padding:6px 10px;font-size:12px" onclick="editMaster(${m.id})">編集</button>
+          <button class="btn-danger" style="padding:6px 10px" onclick="deleteMaster(${m.id})">削除</button>
+        </div>
+      `).join('')}
+    `;
+  }).join('');
+}
+
+function openAddMaster() {
+  editingMasterId = null;
+  document.getElementById('master-modal-title').textContent = '材料を追加';
+  ['master-name', 'master-unit', 'master-price'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('master-modal').classList.add('open');
+}
+
+async function editMaster(id) {
+  const all = await dbGetAll('master');
+  const m = all.find(x => x.id === id);
+  if (!m) return;
+  editingMasterId = id;
+  document.getElementById('master-modal-title').textContent = '材料を編集';
+  document.getElementById('master-name').value = m.name;
+  document.getElementById('master-unit').value = m.unit;
+  document.getElementById('master-price').value = m.price || 0;
+  document.getElementById('master-category').value = m.category || 'その他';
+  document.getElementById('master-modal').classList.add('open');
+}
+
+async function saveMaster() {
+  const name = document.getElementById('master-name').value.trim();
+  if (!name) { alert('材料名を入力してください'); return; }
+  const master = {
+    id: editingMasterId || Date.now(),
+    name,
+    unit: document.getElementById('master-unit').value.trim() || '個',
+    price: parseFloat(document.getElementById('master-price').value) || 0,
+    category: document.getElementById('master-category').value,
+  };
+  await dbPut('master', master);
+  document.getElementById('master-modal').classList.remove('open');
+  showToast(editingMasterId ? '更新しました ✓' : '追加しました ✓');
+  editingMasterId = null;
+  renderMasterList();
+}
+
+async function deleteMaster(id) {
+  if (!confirm('この材料を削除しますか？')) return;
+  await dbDelete('master', id);
+  renderMasterList();
+  showToast('削除しました');
+}
+
+// ===== 出力 =====
+async function renderExportSelect() {
+  const sel = document.getElementById('export-genba-select');
+  const all = await dbGetAll('genba');
+  sel.innerHTML = '<option value="">-- 現場を選択 --</option>' + all.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+}
+
+async function exportCSV() {
+  const genbaId = parseInt(document.getElementById('export-genba-select').value);
+  if (!genbaId) { alert('現場を選択してください'); return; }
+  const all = await dbGetAll('genba');
+  const g = all.find(x => x.id === genbaId);
+  const rows = await dbGetByIndex('sekisan', 'genbaId', genbaId);
+  const master = await dbGetAll('master');
+  const masterMap = {};
+  master.forEach(m => { masterMap[m.id] = m; });
+
+  const BOM = '\uFEFF';
+  const header = `現場名,${g.name}\n施主,${g.client || ''}\n工事種別,${g.type || ''}\n材料支給,${g.kyuyo == 1 ? 'あり' : 'なし'}\n\n材料名,単位,数量,単価,金額\n`;
+  let total = 0;
+  const dataRows = rows.map(r => {
+    const m = masterMap[r.masterId];
+    const name = r.masterId === 'custom' ? (r.customName || '不明') : (m ? m.name : '不明');
+    const unit = m ? m.unit : '';
+    const price = r.customPrice !== undefined ? r.customPrice : (m ? m.price : 0);
+    const amt = price * (r.qty || 0);
+    total += amt;
+    return `"${name}","${unit}",${r.qty || 0},${price},${amt}`;
+  }).join('\n');
+  const footer = `\n合計,,,,${total}`;
+
+  const blob = new Blob([BOM + header + dataRows + footer], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `zairyou_${g.name}_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSVをダウンロードしました');
+}
+
+async function exportPrint() {
+  const genbaId = parseInt(document.getElementById('export-genba-select').value);
+  if (!genbaId) { alert('現場を選択してください'); return; }
+  const all = await dbGetAll('genba');
+  const g = all.find(x => x.id === genbaId);
+  const rows = await dbGetByIndex('sekisan', 'genbaId', genbaId);
+  const master = await dbGetAll('master');
+  const masterMap = {};
+  master.forEach(m => { masterMap[m.id] = m; });
+
+  let total = 0;
+  const tableRows = rows.map((r, i) => {
+    const m = masterMap[r.masterId];
+    const name = r.masterId === 'custom' ? (r.customName || '不明') : (m ? m.name : '不明');
+    const unit = m ? m.unit : '';
+    const price = r.customPrice !== undefined ? r.customPrice : (m ? m.price : 0);
+    const amt = price * (r.qty || 0);
+    total += amt;
+    return `<tr><td>${i+1}</td><td>${name}</td><td style="text-align:center">${unit}</td><td style="text-align:right">${(r.qty||0).toLocaleString()}</td><td style="text-align:right">¥${price.toLocaleString()}</td><td style="text-align:right;font-weight:600">¥${amt.toLocaleString()}</td></tr>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>材料積算書 - ${g.name}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Hiragino Kaku Gothic ProN','Hiragino Sans',sans-serif;font-size:13px;color:#111;padding:24px;max-width:900px;margin:0 auto}.print-btn{display:block;margin:0 auto 24px;padding:10px 24px;background:#111;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer}.title{font-size:22px;font-weight:700;margin-bottom:4px}.info{color:#555;font-size:13px;margin-bottom:16px}table{width:100%;border-collapse:collapse;margin-bottom:16px}th{background:#1a1a1a;color:#fff;padding:8px 10px;text-align:left;font-size:12px}td{padding:8px 10px;border-bottom:1px solid #eee}tr:nth-child(even){background:#f9f9f9}.total-row{background:#fff3e0!important;font-weight:700;font-size:14px}.total-row td{border-top:2px solid #FF8C00}@media print{.print-btn{display:none}}</style></head><body><button class="print-btn" onclick="window.print()">印刷 / PDF保存</button><div class="title">材料積算書</div><div class="info">現場：${g.name}　施主：${g.client||''}　種別：${g.type||''}　${g.kyuyo==1?'【材料支給】':''}<br>作成日：${new Date().toLocaleDateString('ja-JP')}</div><table><thead><tr><th>No.</th><th>材料名</th><th>単位</th><th>数量</th><th>単価</th><th>金額</th></tr></thead><tbody>${tableRows}<tr class="total-row"><td colspan="5" style="text-align:right">合計</td><td style="text-align:right">¥${total.toLocaleString()}</td></tr></tbody></table></body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+// ===== モーダル =====
+function closeModal(id, e) {
+  if (!e || e.target === document.getElementById(id)) {
+    document.getElementById(id).classList.remove('open');
+    if (id === 'genba-modal') { currentGenbaId = null; renderGenbaList(); }
+  }
+}
+
+// ===== Toast =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== 初期化 =====
+document.addEventListener('DOMContentLoaded', async () => {
+  await initDB();
+  renderGenbaList();
+
+  // サンプルマスタを初回のみ登録
+  const existing = await dbGetAll('master');
+  if (!existing.length) {
+    const samples = [
+      { id: 1, name: 'CVケーブル 2×2.0', unit: 'm', price: 280, category: '電線・ケーブル' },
+      { id: 2, name: 'CVケーブル 3×2.0', unit: 'm', price: 350, category: '電線・ケーブル' },
+      { id: 3, name: 'VVFケーブル 2×1.6', unit: 'm', price: 120, category: '電線・ケーブル' },
+      { id: 4, name: 'VVFケーブル 3×1.6', unit: 'm', price: 160, category: '電線・ケーブル' },
+      { id: 5, name: 'PF管 16φ', unit: 'm', price: 85, category: '配管・ダクト' },
+      { id: 6, name: 'PF管 22φ', unit: 'm', price: 120, category: '配管・ダクト' },
+      { id: 7, name: 'アウトレットボックス', unit: '個', price: 180, category: 'ボックス・附属品' },
+      { id: 8, name: 'スイッチボックス', unit: '個', price: 95, category: 'ボックス・附属品' },
+    ];
+    for (const s of samples) await dbPut('master', s);
+  }
+});
+</script>
+
+
+</body></html>
